@@ -14,12 +14,15 @@ permissions:
   contents: read
 
 # The gems' Gemfile.lock is not committed, so each run resolves the bundle afresh, with Bundler 4.1 on every Ruby
-# (pinned like the actions, and bumped once a week old: ruby-head's RubyGems holds Bundler to the cooldown too). Its
-# cooldown keeps out gem versions under a week old, as Dependabot does for the actions: a compromised release is
-# usually yanked by then, and CI tests what users had a week ago. For an urgent bump, set the repository variable
-# BUNDLE_COOLDOWN to 0 until it merges.
+# (pinned like the actions). Its cooldown keeps out gem versions under a week old, as Dependabot does for the
+# actions: a compromised release is usually yanked by then, and CI tests what users had a week ago. For an urgent
+# bump, set the repository variable BUNDLE_COOLDOWN to 0 until it merges. RubyGems 4.1 (ruby-head) holds
+# `gem install` to BUNDLE_COOLDOWN too, and older ones reject its --cooldown 0: a first setup-ruby step installs the
+# pinned Bundler with the cooldown off, then a second one the gems with it on. BUNDLER_VERSION makes every bundle
+# command run the pinned Bundler, whatever the Ruby ships.
 env:
   BUNDLE_COOLDOWN: ${{ vars.BUNDLE_COOLDOWN || 7 }}
+  BUNDLER_VERSION: 4.1.1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -36,12 +39,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Ruby
+      - name: Set up Ruby and Bundler
         uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
         with:
           ruby-version: "4.0"
-          bundler: 4.1.0
+          bundler: ${{ env.BUNDLER_VERSION }}
+        env:
+          BUNDLE_COOLDOWN: "0"
+      - name: Install the gems
+        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        with:
+          ruby-version: "4.0"
+          bundler: none
           bundler-cache: true
+        env:
+          BUNDLER_VERSION: 4.1.1
       - name: Lint with RuboCop
         run: bundle exec rubocop --format github
 
@@ -63,12 +75,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Ruby
+      - name: Set up Ruby and Bundler
         uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
         with:
           ruby-version: ${{ matrix.ruby }}
-          bundler: 4.1.0
+          bundler: ${{ env.BUNDLER_VERSION }}
+        env:
+          BUNDLE_COOLDOWN: "0"
+      - name: Install the gems
+        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler: none
           bundler-cache: true
+        env:
+          BUNDLER_VERSION: 4.1.1
       - name: Run the tests
         run: bundle exec rake test
 
@@ -99,12 +120,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Ruby
+      - name: Set up Ruby and Bundler
         uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
         with:
           ruby-version: "4.0"
-          bundler: 4.1.0
+          bundler: ${{ env.BUNDLER_VERSION }}
+        env:
+          BUNDLE_COOLDOWN: "0"
+      - name: Install the gems
+        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        with:
+          ruby-version: "4.0"
+          bundler: none
           bundler-cache: true
+        env:
+          BUNDLER_VERSION: 4.1.1
       - name: Check the highlighted docs
         run: bundle exec rake docs:highlight:check
       - name: Check llms.txt and llms-full.txt
