@@ -65,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every Ruby the core team still maintains (https://endoflife.date/ruby); the -head ones are in head.
+        # Every Ruby the core team still maintains (https://endoflife.date/ruby); ruby-head and JRuby are in head.
         ruby: ["3.3", "3.4", "4.0"]
         rails: [{version: "8.1", gemfile: Gemfile}, {version: "8.0", gemfile: gemfiles/rails_8_0.gemfile}]
     env:
@@ -93,7 +93,7 @@ jobs:
       - name: Run the tests
         run: bundle exec rake test
 
-  # Allowed to fail, and truffleruby-head takes twice as long as the others: CI passed doesn't wait for them.
+  # ruby-head and every maintained JRuby line, allowed to fail: CI passed doesn't wait for them.
   head:
     name: Ruby ${{ matrix.ruby }}${{ matrix.rails && format(' · Rails {0}', matrix.rails.version) || '' }}
     if: ${{ !github.event.pull_request.draft }}
@@ -103,8 +103,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # ruby-head, then this gem's extra ones.
-        ruby: [ruby-head]
+        # ruby-head, then every JRuby line still maintained (https://endoflife.date/jruby).
+        ruby: [ruby-head, jruby-10.0, jruby-10.1]
         rails: [{version: "8.1", gemfile: Gemfile}, {version: "8.0", gemfile: gemfiles/rails_8_0.gemfile}]
     env:
       BUNDLE_GEMFILE: ${{ matrix.rails.gemfile != 'Gemfile' && matrix.rails.gemfile || '' }}

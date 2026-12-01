@@ -46,6 +46,8 @@ end
 spec = Gem::Specification.load(Dir["*.gemspec"].first) or abort "No gemspec here"
 current = spec.version
 repo_url = spec.metadata["source_code_uri"] || spec.homepage
+# owner/name for gh api, else gh's placeholder for the current directory's repository.
+repository = repo_url.to_s[%r{github\.com/([^/]+/[^/#?]+?)(?:\.git)?/?\z}, 1] || "{owner}/{repo}"
 # The README's title, past a logo: "# <img src=\"docs/logo.svg\" alt=\"\"> Maptain" names Maptain.
 display_name = File.read("README.md", encoding: "UTF-8")[/\A# (?:<[^>]*>\s*)*([^\s<]+)/, 1] || spec.name
 changelog = File.read(CHANGELOG, encoding: "UTF-8")
@@ -196,7 +198,7 @@ unless pending_notes[section(current.to_s), 1].to_s.strip.empty?
   tagged = released.include?(current)
   published = tagged
   if tagged # without gh (--write, for setups without it), the tag decides
-    path = "repos/#{repo_url.to_s[%r{github\.com/([^/]+/[^/#?]+?)(?:\.git)?/?\z}, 1] || "{owner}/{repo}"}/releases/tags/v#{current}"
+    path = "repos/#{repository}/releases/tags/v#{current}"
     output, status = begin
       Open3.capture2e("gh", "api", path, "--silent")
     rescue SystemCallError => exception
@@ -216,9 +218,15 @@ unless pending_notes[section(current.to_s), 1].to_s.strip.empty?
 end
 
 # The release pull request's own CI still runs before it merges: --write, for setups without gh, skips this check.
-runs = write_only ? [{"conclusion" => "success"}] : JSON.parse(run("gh", "run", "list", "--commit", head, "--workflow", "ci.yml", "--json", "status,conclusion,url"))
-unless runs.first&.fetch("conclusion") == "success"
-  state = runs.first ? runs.first.values_at("status", "conclusion", "url").join(" ").squeeze(" ") : "no run"
+# CI passed, the check main requires, rather than the whole run: an allowed-to-fail job that times out cancels the run.
+check = if write_only
+  {"conclusion" => "success"}
+else
+  JSON.parse(run("gh", "api", "repos/#{repository}/commits/#{head}/check-runs?check_name=CI+passed"))["check_runs"]
+    .max_by { |check_run| check_run["started_at"].to_s }
+end
+unless check&.fetch("conclusion") == "success"
+  state = check ? check.values_at("status", "conclusion", "html_url").join(" ").squeeze(" ") : "no CI passed check"
   abort "CI is not green on #{head[0, 7]} (#{state}): wait for it, or fix it"
 end
 
