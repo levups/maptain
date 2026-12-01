@@ -10,4 +10,4 @@ gem "activestorage", "~> 8.0.0"
 gem "activesupport", "~> 8.0.0"
 gem "minitest"
 gem "rake"
-gem "sqlite3"
+gem "sqlite3", platforms: :mri
