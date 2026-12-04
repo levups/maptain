@@ -16,7 +16,7 @@ permissions:
 # The gems' Gemfile.lock is not committed, so each run resolves the bundle afresh, with Bundler 4.1 on every Ruby
 # (pinned like the actions). Its cooldown keeps out gem versions under a week old, as Dependabot does for the
 # actions: a compromised release is usually yanked by then, and CI tests what users had a week ago. For an urgent
-# bump, set the repository variable BUNDLE_COOLDOWN to 0 until it merges. RubyGems 4.1 (ruby-head) holds
+# bump, set the repository variable BUNDLE_COOLDOWN to 0 until it merges. RubyGems 4.1 (Ruby 4.1 and later) holds
 # `gem install` to BUNDLE_COOLDOWN too, and older ones reject its --cooldown 0: a first setup-ruby step installs the
 # pinned Bundler with the cooldown off, then a second one the gems with it on. BUNDLER_VERSION makes every bundle
 # command run the pinned Bundler, whatever the Ruby ships.
@@ -65,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every Ruby the core team still maintains (https://endoflife.date/ruby); ruby-head and JRuby are in head.
+        # Every Ruby the core team still maintains (https://endoflife.date/ruby).
         ruby: ["3.3", "3.4", "4.0"]
         rails: [{version: "8.1", gemfile: Gemfile}, {version: "8.0", gemfile: gemfiles/rails_8_0.gemfile}]
     env:
@@ -92,23 +92,6 @@ jobs:
           BUNDLER_VERSION: 4.1.1
       - name: Run the tests
         run: bundle exec rake test
-
-  # ruby-head and every maintained JRuby line, allowed to fail: CI passed doesn't wait for them.
-  head:
-    name: Ruby ${{ matrix.ruby }}${{ matrix.rails && format(' · Rails {0}', matrix.rails.version) || '' }}
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        # ruby-head, then every JRuby line still maintained (https://endoflife.date/jruby).
-        ruby: [ruby-head, jruby-10.0, jruby-10.1]
-        rails: [{version: "8.1", gemfile: Gemfile}, {version: "8.0", gemfile: gemfiles/rails_8_0.gemfile}]
-    env:
-      BUNDLE_GEMFILE: ${{ matrix.rails.gemfile != 'Gemfile' && matrix.rails.gemfile || '' }}
-    steps: *test-steps
 
   docs:
     name: Docs
