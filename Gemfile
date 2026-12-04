@@ -13,7 +13,7 @@ group :development, :test do
   gem "rake"
   gem "rubocop", require: false
   gem "rubocop-performance", require: false
-  gem "sqlite3", platforms: :mri # a C extension JRuby cannot build: the head job's JRuby runs install the rest
+  gem "sqlite3"
   gem "standard", require: false
 end
 

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+**Changed**
+- CI tests CRuby only, every maintained version: JRuby and `ruby-head` left it.
+
 ## [0.3.0] — 2026-11-28
 
 A build that dies midway is fully repaired by the next one, models without `updated_at` build, and IndexNow only hears about pages that changed.

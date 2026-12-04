@@ -13,9 +13,8 @@ every day: small, focused pull requests get reviewed fastest.
 ## Supported Rubies
 
 Every CRuby version the Ruby core team still maintains, down to the gem's floor (`required_ruby_version`), runs
-in CI and must pass. A version leaves CI and the floor in the release after its end of life. `ruby-head` and
-every JRuby line still maintained (https://endoflife.date/jruby) are tested too, allowed to fail: a failure there
-does not block a release. A pull request that makes a gem run on JRuby without slowing CRuby down is welcome.
+in CI and must pass. A version leaves CI and the floor in the release after its end of life. Other Rubies
+(JRuby, TruffleRuby, `ruby-head`) are not tested.
 
 ## Pull requests
 
