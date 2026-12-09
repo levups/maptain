@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0 # the commit that brought the version and its notes
           filter: blob:none
       - name: Set up Ruby
-        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "4.0"
       - name: Find an untagged version with notes
@@ -87,7 +87,7 @@ jobs:
           persist-credentials: false
           ref: ${{ needs.version.outputs.commit }}
       - name: Set up Ruby
-        uses: ruby/setup-ruby@20eb24b0d509e2b9ed9b6d42ddfeb992915e0564 # v1.341.0
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "4.0"
           rubygems: latest # 4.1+ attaches a Sigstore attestation to gem push
@@ -111,7 +111,7 @@ jobs:
           fi
       - name: Get RubyGems credentials (trusted publishing)
         if: steps.rubygems.outputs.published != 'true'
-        uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
       - name: Publish to RubyGems
         if: steps.rubygems.outputs.published != 'true'
         run: gem push *.gem
