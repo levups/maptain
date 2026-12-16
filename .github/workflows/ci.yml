@@ -67,7 +67,7 @@ jobs:
       matrix:
         # Every Ruby the core team still maintains (https://endoflife.date/ruby).
         ruby: ["3.3", "3.4", "4.0"]
-        rails: [{version: "8.1", gemfile: Gemfile}, {version: "8.0", gemfile: gemfiles/rails_8_0.gemfile}]
+        rails: [{version: "8.1", gemfile: Gemfile}]
     env:
       BUNDLE_GEMFILE: ${{ matrix.rails.gemfile != 'Gemfile' && matrix.rails.gemfile || '' }}
     steps: &test-steps
