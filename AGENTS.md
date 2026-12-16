@@ -9,14 +9,13 @@ whose count or latest change moved.
 ## Commands
 
 ```sh
-bundle exec rake test                                            # the newest Rails (Gemfile)
-BUNDLE_GEMFILE=gemfiles/rails_8_0.gemfile bundle exec rake test  # the oldest maintained Rails
+bundle exec rake test
 bundle exec rubocop
-bundle exec ruby [--yjit] bench/build.rb                         # 30,000 records in 24 languages
+bundle exec ruby [--yjit] bench/build.rb  # 30,000 records in 24 languages
 ```
 
-CI also runs every Ruby with each Gemfile. A new Rails gets a `gemfiles/rails_X_Y.gemfile` and
-joins CI's `rails` matrix.
+CI runs every Ruby with each Rails of its `rails` matrix, today 8.1 alone. When a new Rails comes out, the
+Gemfile moves to it and the previous one, still maintained, gets a `gemfiles/rails_X_Y.gemfile` in the matrix.
 
 ## Traps
 
